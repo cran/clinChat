@@ -2,7 +2,13 @@
 \alias{create_clinical_chat}
 \title{Create a clinical data chat object}
 \usage{
-create_clinical_chat(data, system_prompt = NULL, provider = NULL, ...)
+create_clinical_chat(
+  data,
+  system_prompt = NULL,
+  provider = NULL,
+  model = "llama3.2",
+  ...
+)
 }
 \arguments{
 \item{data}{A data.frame containing clinical data.}
@@ -11,7 +17,9 @@ create_clinical_chat(data, system_prompt = NULL, provider = NULL, ...)
 clinical analyst persona that emphasizes accuracy and privacy.}
 
 \item{provider}{Character or NULL. Provider string for ellmer::chat(),
-e.g. "openai/gpt-4o-mini". If NULL, uses the default from ellmer.}
+e.g. "openai/gpt-4o-mini". If NULL (default), uses a local Ollama model.}
+
+\item{model}{Character. Model name when using local Ollama (default "llama3.2").}
 
 \item{...}{Additional arguments passed to ellmer::chat().}
 }
@@ -36,9 +44,8 @@ data <- data.frame(
 tools <- clinical_tools(data)
 length(tools)
 
-# Creating a chat object requires a configured LLM provider
+# Create a chat (requires a valid provider or local Ollama)
 if (FALSE) {
-  chat <- create_clinical_chat(data, provider = "openai/gpt-4o-mini")
-  # chat$chat("How many responders are there by sex?")
+  chat <- create_clinical_chat(data)
 }
 }

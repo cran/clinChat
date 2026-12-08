@@ -344,69 +344,83 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <div id="overview" class="section level2">
 <h2>Overview</h2>
 <p><code>clinChat</code> lets you explore clinical datasets through
-natural language while keeping the data local. It registers tools that
-the language model can call to summarize, count, and group your
-data.</p>
+natural language while keeping the data local. By default it uses a
+local Ollama model (no API key required). It registers tools for
+summarization, counting, grouping, filtering, graphing, and
+clinical-specific summaries.</p>
 </div>
-<div id="example-1-basic-clinical-trial-data" class="section level2">
-<h2>Example 1: Basic Clinical Trial Data</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Simulated clinical trial data</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>trial_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">subject_id =</span> <span class="fu">paste0</span>(<span class="st">&quot;S&quot;</span>, <span class="fu">sprintf</span>(<span class="st">&quot;%03d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">80</span>)),</span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">age =</span> <span class="fu">sample</span>(<span class="dv">18</span><span class="sc">:</span><span class="dv">85</span>, <span class="dv">80</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">sex =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Male&quot;</span>, <span class="st">&quot;Female&quot;</span>), <span class="dv">80</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">arm =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Drug A&quot;</span>, <span class="st">&quot;Drug B&quot;</span>, <span class="st">&quot;Placebo&quot;</span>), <span class="dv">80</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">response =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Responder&quot;</span>, <span class="st">&quot;Non-responder&quot;</span>), <span class="dv">80</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.55</span>, <span class="fl">0.45</span>)),</span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">baseline_score =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">80</span>, <span class="dv">50</span>, <span class="dv">12</span>), <span class="dv">1</span>)</span>
+<div id="example-1-local-provider-default" class="section level2">
+<h2>Example 1: Local Provider (Default)</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>trial_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">subject_id =</span> <span class="fu">paste0</span>(<span class="st">&quot;S&quot;</span>, <span class="fu">sprintf</span>(<span class="st">&quot;%03d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>)),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">age =</span> <span class="fu">sample</span>(<span class="dv">18</span><span class="sc">:</span><span class="dv">85</span>, <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">sex =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Male&quot;</span>, <span class="st">&quot;Female&quot;</span>), <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">arm =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Drug A&quot;</span>, <span class="st">&quot;Placebo&quot;</span>), <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">response =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Responder&quot;</span>, <span class="st">&quot;Non-responder&quot;</span>), <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">hemoglobin =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="fl">13.5</span>, <span class="fl">1.5</span>), <span class="dv">1</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">ae_term =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Headache&quot;</span>, <span class="st">&quot;Nausea&quot;</span>, <span class="st">&quot;Fatigue&quot;</span>, <span class="st">&quot;None&quot;</span>), <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>)</span>
 <span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co"># Create a chat object</span></span>
-<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>chat <span class="ot">&lt;-</span> <span class="fu">create_clinical_chat</span>(</span>
-<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>  <span class="at">data =</span> trial_data,</span>
-<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  <span class="at">system_prompt =</span> <span class="st">&quot;You are a clinical data analyst. Use the available tools to answer accurately.&quot;</span></span>
-<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>)</span>
-<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co"># Example questions you can ask (requires API key)</span></span>
-<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># chat$chat(&quot;How many subjects are in each treatment arm?&quot;)</span></span>
-<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># chat$chat(&quot;What is the mean age by sex?&quot;)</span></span>
-<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co"># chat$chat(&quot;Summarize the dataset&quot;)</span></span></code></pre></div>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co"># Uses local Ollama by default (provider = NULL)</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>chat <span class="ot">&lt;-</span> <span class="fu">create_clinical_chat</span>(trial_data)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># Example questions</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co"># chat$chat(&quot;Summarize the dataset&quot;)</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co"># chat$chat(&quot;What is the response rate by treatment arm?&quot;)</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co"># chat$chat(&quot;Create a histogram of age&quot;)</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># chat$chat(&quot;Give me a demographics summary&quot;)</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># chat$chat(&quot;Summarize the adverse events&quot;)</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co"># chat$chat(&quot;Summarize the hemoglobin lab values&quot;)</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co"># chat$chat(&quot;Which variables have missing data?&quot;)</span></span></code></pre></div>
 </div>
-<div id="example-2-lab-results-dataset" class="section level2">
-<h2>Example 2: Lab Results Dataset</h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>lab_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">patient_id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>,</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">age =</span> <span class="fu">sample</span>(<span class="dv">25</span><span class="sc">:</span><span class="dv">75</span>, <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">diagnosis =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Type 2 Diabetes&quot;</span>, <span class="st">&quot;Hypertension&quot;</span>, <span class="st">&quot;Healthy&quot;</span>), <span class="dv">60</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">hba1c =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="fl">6.8</span>, <span class="fl">1.4</span>), <span class="dv">1</span>),</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">systolic_bp =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">132</span>, <span class="dv">16</span>))</span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>)</span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>chat2 <span class="ot">&lt;-</span> <span class="fu">create_clinical_chat</span>(lab_data)</span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co"># chat2$chat(&quot;How many patients have Type 2 Diabetes and what is their average HbA1c?&quot;)</span></span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co"># chat2$chat(&quot;Describe the columns in this dataset&quot;)</span></span></code></pre></div>
+<div id="example-2-cloud-provider" class="section level2">
+<h2>Example 2: Cloud Provider</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Explicitly use OpenAI</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>chat_openai <span class="ot">&lt;-</span> <span class="fu">create_clinical_chat</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  trial_data,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">provider =</span> <span class="st">&quot;openai/gpt-4o-mini&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># chat_openai$chat(&quot;Filter to subjects older than 65 and summarize&quot;)</span></span></code></pre></div>
+</div>
+<div id="example-3-laboratory-and-treatment-summaries" class="section level2">
+<h2>Example 3: Laboratory and Treatment Summaries</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Lab summary</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># chat$chat(&quot;Summarize the hemoglobin values&quot;)</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># Treatment summary with response</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co"># chat$chat(&quot;Show treatment arm distribution and response rates&quot;)</span></span></code></pre></div>
+</div>
+<div id="available-tools" class="section level2">
+<h2>Available Tools</h2>
+<ul>
+<li>Dataset summarization</li>
+<li>Column description</li>
+<li>Value counting</li>
+<li>Grouped summaries</li>
+<li>Histogram, bar plot, and boxplot summaries</li>
+<li>Data filtering</li>
+<li>Demographics / baseline characteristics</li>
+<li>Adverse event summaries</li>
+<li>Laboratory parameter summaries</li>
+<li>Treatment arm summaries</li>
+<li>Missing data overview</li>
+</ul>
 </div>
 <div id="launching-the-interactive-app" class="section level2">
 <h2>Launching the Interactive App</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Launch a Shiny chat interface</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">run_clinchat_app</span>(</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">data =</span> trial_data,</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Clinical Trial Explorer&quot;</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">provider =</span> <span class="st">&quot;openai/gpt-4o-mini&quot;</span>   <span class="co"># or your preferred provider</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>)</span></code></pre></div>
-</div>
-<div id="using-the-tools-directly" class="section level2">
-<h2>Using the Tools Directly</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Inspect the tools that will be registered</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>tools <span class="ot">&lt;-</span> <span class="fu">clinical_tools</span>(trial_data)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">length</span>(tools)   <span class="co"># should be 4</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Local (default)</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">run_clinchat_app</span>(trial_data, <span class="at">title =</span> <span class="st">&quot;Clinical Trial Explorer&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Or with a cloud provider</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co"># run_clinchat_app(trial_data, provider = &quot;openai/gpt-4o-mini&quot;)</span></span></code></pre></div>
 </div>
 <div id="privacy" class="section level2">
 <h2>Privacy</h2>
 <p>All data queries happen locally via tools. Only the results of those
-tools (summaries, counts, aggregates) are passed to the language model.
-Raw patient-level rows are never sent by default.</p>
+tools are passed to the language model. When using the default local
+Ollama provider, no data leaves your machine.</p>
 </div>
 
 

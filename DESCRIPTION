@@ -2,8 +2,8 @@ Package: clinChat
 Type: Package
 Title: Conversational Interfaces for Clinical Data with Large Language
         Models
-Version: 0.1.0
-Date: 2026-10-22
+Version: 0.2.0
+Date: 2026-12-08
 Authors@R: person("Shekhar", "Chalwadi", email = "skrchalwadicg@gmail.com", role = c("aut", "cre"))
 Description: Provides tools and Shiny applications for interacting with clinical
     datasets through natural language using large language models. Built on
@@ -15,15 +15,15 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: shiny (>= 1.8.0), ellmer (>= 0.4.0), shinychat (>= 0.4.0),
-        dplyr (>= 1.1.0), cli, rlang, glue
+        dplyr (>= 1.1.0), ggplot2 (>= 3.4.0), cli, rlang, glue
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, bslib
 URL: https://github.com/shekharchalwadigrepo-hub/clinChat
 BugReports: https://github.com/shekharchalwadigrepo-hub/clinChat/issues
 VignetteBuilder: knitr
 RoxygenNote: 7.3.2
 NeedsCompilation: no
-Packaged: 2026-10-22 14:10:45 UTC; skrch
+Packaged: 2026-12-08 02:08:09 UTC; skrch
 Author: Shekhar Chalwadi [aut, cre]
 Maintainer: Shekhar Chalwadi <skrchalwadicg@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-11-11 21:30:07 UTC
+Date/Publication: 2026-12-08 05:20:03 UTC
